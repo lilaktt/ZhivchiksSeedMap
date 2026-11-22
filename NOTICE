@@ -1,0 +1,17 @@
+Zhivchik's SeedMap
+Copyright 2026 lilaktt
+
+This product is licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+Acknowledgements
+
+Xaero's Minimap by xaero96 (All Rights Reserved): when it is installed, Zhivchik's SeedMap adds and removes one
+temporary waypoint through its public classes via reflection. No code or files from Xaero's Minimap are included
+in Zhivchik's SeedMap or in its jar.
+
+The structure and biome prediction calls Minecraft's own world generation code at runtime. The End city layout
+(EndCityReplica) re-implements Minecraft's End city piece algorithm with per-city state, so several cities can be
+computed in parallel; it is only used to predict where the ship is.
+
+Minecraft is a trademark of Mojang Synergies AB. Zhivchik's SeedMap is not an official Minecraft product and is not
+approved by or associated with Mojang or Microsoft.

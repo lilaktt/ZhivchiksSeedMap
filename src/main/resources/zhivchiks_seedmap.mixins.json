@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "net.zhivchik.seedmap.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "SinglePoolElementInvoker",
+    "StructurePieceInvoker",
+    "StructurePlacementAccessor",
+    "StructureTemplateAccessor",
+    "TemplateStructurePieceAccessor"
+  ],
+  "client": [
+    "GuiHudMixin",
+    "PlayerTabOverlayAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

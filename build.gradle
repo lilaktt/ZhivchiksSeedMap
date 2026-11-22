@@ -1,0 +1,64 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+    archivesName = project.archives_base_name
+    version = project.mod_version
+    group = project.maven_group
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "zhivchiks_seedmap_test"
+        enableGameTests = false
+        eula = true
+    }
+}
+
+loom {
+    runs.configureEach {
+        if (name == "clientGameTest" && project.hasProperty("quick")) {
+            vmArg "-Dseedmap.quick=true"
+        }
+        if (name == "clientGameTest" && project.hasProperty("gameHeap")) {
+            vmArg "-Xmx${project.property('gameHeap')}"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    if (project.hasProperty("xaero")) {
+        runtimeOnly files(project.property("xaero"))
+    }
+}
+
+processResources {
+    def props = [version: project.version]
+    inputs.properties props
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.named("jar") {
+    from(file("LICENSE")) { rename { "LICENSE_zhivchiks_seedmap" } }
+    from(file("NOTICE")) { rename { "NOTICE_zhivchiks_seedmap" } }
+}
