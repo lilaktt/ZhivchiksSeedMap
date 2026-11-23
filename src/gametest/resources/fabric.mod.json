@@ -5,7 +5,11 @@
   "name": "Zhivchik's SeedMap tests",
   "environment": "client",
   "entrypoints": {
+//#if MC >= 1.21.4
     "fabric-client-gametest": ["net.zhivchik.seedmap.test.SeedMapGameTest"]
+//#else
+    "client": ["net.zhivchik.seedmap.test.OwnSeedMapTest"]
+//#endif
   },
   "depends": {
     "zhivchiks_seedmap": "*"

@@ -11,6 +11,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
+//#if MC >= 26.3
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+//#endif
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -47,6 +51,10 @@ public final class DimensionGen {
     public final ChunkGenerator generator;
     public final BiomeSource biomeSource;
     public final RandomState randomState;
+    private final Climate.Sampler climate;
+//#if MC >= 26.3
+    private final net.minecraft.world.level.biome.BiomeResolver resolver;
+//#endif
     public final ChunkGeneratorStructureState state;
     public final LevelHeightAccessor heightAccessor;
     public final List<SetInfo> sets;
@@ -58,6 +66,12 @@ public final class DimensionGen {
         this.generator = generator;
         this.biomeSource = generator.getBiomeSource();
         this.randomState = randomState;
+//#if MC >= 26.3
+        this.climate = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        this.resolver = biomeSource.createUncachedResolver(randomState);
+//#else
+        this.climate = randomState.sampler();
+//#endif
         this.state = state;
         this.heightAccessor = heightAccessor;
         List<SetInfo> list = new ArrayList<>();
@@ -68,11 +82,15 @@ public final class DimensionGen {
     }
 
     public Holder<Biome> biomeAt(int blockX, int blockY, int blockZ) {
-        return biomeSource.getNoiseBiome(QuartPos.fromBlock(blockX), QuartPos.fromBlock(blockY), QuartPos.fromBlock(blockZ), randomState.sampler());
+        return biomeAtQuart(QuartPos.fromBlock(blockX), QuartPos.fromBlock(blockY), QuartPos.fromBlock(blockZ));
     }
 
     public Holder<Biome> biomeAtQuart(int qx, int qy, int qz) {
-        return biomeSource.getNoiseBiome(qx, qy, qz, randomState.sampler());
+//#if MC >= 26.3
+        return resolver.getNoiseBiome(qx, qy, qz);
+//#else
+        return biomeSource.getNoiseBiome(qx, qy, qz, climate);
+//#endif
     }
 
     public final class SetInfo {
@@ -122,6 +140,9 @@ public final class DimensionGen {
         }
 
         private double placementFrequency() {
+//#if MC >= 26.3
+            if (!(placement instanceof net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement)) return 1.0;
+//#endif
             return ((StructurePlacementAccessor) placement).zhivchik$frequency();
         }
 
@@ -186,8 +207,26 @@ public final class DimensionGen {
     private Structure.GenerationContext context(Structure structure, ChunkPos chunkPos) {
         HolderSet<Biome> biomes = structure.biomes();
         Predicate<Holder<Biome>> biomePredicate = biomes::contains;
+//#if MC >= 26.3
+        return new Structure.GenerationContext(world.registries, generator, biomeSource, climate, randomState,
+                world.templates, state.getLevelSeed(), chunkPos, heightAccessor, biomePredicate);
+//#else
         return new Structure.GenerationContext(world.registries, generator, biomeSource, randomState,
                 world.templates, state.getLevelSeed(), chunkPos, heightAccessor, biomePredicate);
+//#endif
+    }
+
+    private StructureStart generateStart(Holder<Structure> holder, ChunkPos chunkPos, Predicate<Holder<Biome>> biomes) {
+//#if MC >= 26.3
+        return holder.value().generate(holder, level, world.registries, generator, biomeSource, climate, randomState,
+                world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes);
+//#elseif MC >= 1.21.2
+        return holder.value().generate(holder, level, world.registries, generator, biomeSource, randomState,
+                world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes);
+//#else
+        return holder.value().generate(world.registries, generator, biomeSource, randomState,
+                world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes);
+//#endif
     }
 
     private Optional<StructureHit> tryGenerate(SetInfo s, StructureSet.StructureSelectionEntry selected, ChunkPos chunkPos) {
@@ -261,8 +300,7 @@ public final class DimensionGen {
             Structure structure = hit.structure.value();
             ChunkPos chunkPos = new ChunkPos(hit.chunkX, hit.chunkZ);
             HolderSet<Biome> biomes = structure.biomes();
-            StructureStart start = structure.generate(hit.structure, level, world.registries, generator, biomeSource,
-                    randomState, world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes::contains);
+            StructureStart start = generateStart(hit.structure, chunkPos, biomes::contains);
             if (!start.isValid()) return null;
             BoundingBox bb = start.getBoundingBox();
             boolean ship = false, zombie = false;
@@ -335,12 +373,10 @@ public final class DimensionGen {
         StructureStart start;
         if (hit.category == StructureCategory.STRONGHOLD) {
             synchronized (STRONGHOLD_LOCK) {
-                start = structure.generate(hit.structure, level, world.registries, generator, biomeSource, randomState,
-                        world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes::contains);
+                start = generateStart(hit.structure, chunkPos, biomes::contains);
             }
         } else {
-            start = structure.generate(hit.structure, level, world.registries, generator, biomeSource, randomState,
-                    world.templates, state.getLevelSeed(), chunkPos, 0, heightAccessor, biomes::contains);
+            start = generateStart(hit.structure, chunkPos, biomes::contains);
         }
         return start.isValid() ? start.getPieces() : List.of();
     }

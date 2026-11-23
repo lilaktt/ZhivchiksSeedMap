@@ -210,7 +210,7 @@
   "zsm.syncguidescreen.3": "프로젝트 만들기",
   "zsm.syncguidescreen.4": "「프로젝트 만들기」 (Create a project) → 아무 이름, 예: seedmap → Google Analytics는 꺼도 됨 → 「만들기」.",
   "zsm.syncguidescreen.5": "Realtime Database 만들기",
-  "zsm.syncguidescreen.6": "왼쪽: 빌드 (Build) → Realtime Database → Create Database. 지역은 아무거나 (가까운 곳). 모드 — 「잠금 모드」 (locked mode) → Enable.",
+  "zsm.syncguidescreen.6": "왼쪽: 데이터베이스 및 스토리지 (Databases & Storage) → Realtime Database → Create Database. 지역은 아무거나 (가까운 곳). 모드 — 「잠금 모드」 (locked mode) → Enable.",
   "zsm.syncguidescreen.7": "데이터베이스 주소 복사",
   "zsm.syncguidescreen.8": "Data 탭 위쪽에 https://이름-default-rtdb.europe-west1.firebasedatabase.app 같은 주소가 있습니다 — 복사한 뒤 「공유」 창에서 「붙여넣기」를 누르세요.",
   "zsm.syncguidescreen.9": "비밀키 설정",

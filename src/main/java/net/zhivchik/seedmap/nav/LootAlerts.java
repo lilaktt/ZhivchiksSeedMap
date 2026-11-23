@@ -153,19 +153,19 @@ public final class LootAlerts {
         int alpha = (int) (a * 230);
 
         float pop = easeOutBack(in) * (0.92f + 0.08f * out);
-        g.pose().pushMatrix();
-        g.pose().translate(sw / 2f, y + h / 2f);
-        g.pose().scale(pop, pop);
-        g.pose().translate(-sw / 2f, -(y + h / 2f));
+        Ui.push(g);
+        Ui.translate(g, sw / 2f, y + h / 2f);
+        Ui.scale(g, pop, pop);
+        Ui.translate(g, -sw / 2f, -(y + h / 2f));
         float pulse = (float) (0.5 + 0.5 * Math.sin(age / 160.0));
         Ui.panel(g, x, y, x + w, y + h, Ui.withAlpha(0x140A0E, alpha), Ui.withAlpha(b.color & 0xFFFFFF, (int) (a * (150 + 105 * pulse))));
         g.fill(x + 1, y + 1, x + 4, y + h - 1, Ui.withAlpha(b.color & 0xFFFFFF, alpha));
         int ta = Math.max(4, (int) (a * 255));
-        g.pose().pushMatrix();
-        g.pose().translate(sw / 2f - tw / 2f, y + 6);
-        g.pose().scale(scale, scale);
+        Ui.push(g);
+        Ui.translate(g, sw / 2f - tw / 2f, y + 6);
+        Ui.scale(g, scale, scale);
         g.text(font, b.title, 0, 0, Ui.withAlpha(b.color & 0xFFFFFF, ta), true);
-        g.pose().popMatrix();
+        Ui.pop(g);
         g.text(font, b.sub, (sw - sw2) / 2, y + 25, Ui.withAlpha(0xE6EDF3, ta), false);
 
         float sweep = Math.min(1f, Math.max(0f, (age - 250) / 600f));
@@ -176,7 +176,7 @@ public final class LootAlerts {
                 if (cx > x + 1 && cx < x + w - 1) g.fill(cx, y + 1, cx + 1, y + h - 1, Ui.withAlpha(0xFFFFFF, (8 - Math.abs(i - 8)) * 5));
             }
         }
-        g.pose().popMatrix();
+        Ui.pop(g);
     }
 
     private static float easeOutBack(float t) {

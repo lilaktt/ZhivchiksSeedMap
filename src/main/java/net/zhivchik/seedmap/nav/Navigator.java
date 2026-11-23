@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.nav;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.Minecraft;
@@ -146,7 +148,7 @@ public final class Navigator {
         if (here) ZhivchikSeedMap.config.lootedMine.add(key);
         ZhivchikSeedMap.config.save();
         SharedVisited.push(mc, w, t.dim(), t.x(), t.z(), "looted:" + t.category().id);
-        mc.player.sendOverlayMessage(Component.literal((here ? L.t("zsm.navigator.2", t.title()) : L.t("zsm.navigator.3", t.title()))
+        Mc.overlay(Component.literal((here ? L.t("zsm.navigator.2", t.title()) : L.t("zsm.navigator.3", t.title()))
                 + (ZhivchikSeedMap.config.autoNext ? L.t("zsm.navigator.4") : "")));
         if (ZhivchikSeedMap.config.autoNext) next(mc, true);
         else clear();
@@ -181,7 +183,7 @@ public final class Navigator {
         if (tickCounter % 20 == 0 && t.hit() != null && !manualTarget && !searching && ZhivchikSeedMap.config.autoNext
                 && !isVisitedLocally(w, t.dim(), t.hit()) && SharedVisited.isVisited(w, t.dim(), t.x(), t.z())) {
             String by = SharedVisited.visitedBy(w, t.dim(), t.x(), t.z());
-            mc.player.sendSystemMessage(Component.literal(L.t("zsm.navigator.5", t.title(), (by == null || by.isEmpty() ? L.t("zsm.seedmapscreen.101") : by))));
+            Mc.chat(Component.literal(L.t("zsm.navigator.5", t.title(), (by == null || by.isEmpty() ? L.t("zsm.seedmapscreen.101") : by))));
             LootAlerts.show(L.t("zsm.navigator.6", t.title()), L.t("zsm.navigator.7", (by == null || by.isEmpty() ? L.t("zsm.seedmapscreen.101") : by)), Ui.WARN);
             next(mc, true);
             return;
@@ -244,11 +246,11 @@ public final class Navigator {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.4f, 0.5f));
         }
         if (t.category() == null) {
-            mc.player.sendSystemMessage(Component.literal("§b" + L.t("zsm.navigator.8")));
+            Mc.chat(Component.literal("§b" + L.t("zsm.navigator.8")));
             target = null;
             return;
         }
-        mc.player.sendSystemMessage(Component.literal(L.t("zsm.navigator.9", t.title(), t.x(), t.z())));
+        Mc.chat(Component.literal(L.t("zsm.navigator.9", t.title(), t.x(), t.z())));
         if (ZhivchikSeedMap.config.autoNext) {
             next(mc, true);
         }
@@ -257,7 +259,7 @@ public final class Navigator {
     public static void next(Minecraft mc, boolean auto) {
         SeedWorld w = WorldManager.get();
         if (w == null || mc.player == null || mc.level == null) {
-            if (mc.player != null) mc.player.sendSystemMessage(Component.literal("§b" + L.t("zsm.navigator.10")));
+            if (mc.player != null) Mc.chat(Component.literal("§b" + L.t("zsm.navigator.10")));
             return;
         }
         Target t = target;
@@ -270,7 +272,7 @@ public final class Navigator {
             }
         }
         if (!w.hasDim(dim) || !w.dim(dim).categories().contains(cat)) {
-            mc.player.sendSystemMessage(Component.literal(L.t("zsm.navigator.11", cat.name())));
+            Mc.chat(Component.literal(L.t("zsm.navigator.11", cat.name())));
             return;
         }
         double ox, oz;
@@ -313,7 +315,7 @@ public final class Navigator {
                     target = null;
                     upcoming = List.of();
                     boolean barrier = Barriers.get(w, dim) != null;
-                    mc.player.sendSystemMessage(Component.literal(L.t("zsm.navigator.12", cat.name(), Ui.formatDistance(radius), (barrier ? L.t("zsm.navigator.13") : "."))));
+                    Mc.chat(Component.literal(L.t("zsm.navigator.12", cat.name(), Ui.formatDistance(radius), (barrier ? L.t("zsm.navigator.13") : "."))));
                     return;
                 }
                 StructureHit best = result.get(0);
@@ -325,7 +327,7 @@ public final class Navigator {
                 ZhivchikSeedMap.config.save();
                 d.requestDetails(best);
                 double dist = Math.hypot(best.x - ox, best.z - oz);
-                mc.player.sendSystemMessage(Component.literal(L.t("zsm.navigator.16", (auto ? L.t("zsm.navigator.14") : L.t("zsm.navigator.15")), best.title(), best.x, best.z, Ui.formatDistance(dist), ms)));
+                Mc.chat(Component.literal(L.t("zsm.navigator.16", (auto ? L.t("zsm.navigator.14") : L.t("zsm.navigator.15")), best.title(), best.x, best.z, Ui.formatDistance(dist), ms)));
                 if (ZhivchikSeedMap.config.sounds) {
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.0f));
                 }

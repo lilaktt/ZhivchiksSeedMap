@@ -1,8 +1,16 @@
 # Zhivchik's SeedMap
 
-An exact seed map for Minecraft **26.1.2** (Fabric, client-side only). Biomes and structures are computed by
+An exact seed map for Minecraft **1.21–1.21.11 and 26.1–26.3** (Fabric, client-side only). Biomes and structures are computed by
 **Minecraft's own world generator**, so they match the game one to one. Navigation HUD, automatic advance to the next
 structure, loot detection and Xaero's Minimap waypoints.
+
+![Seed map](images/map.png)
+
+| Navigation HUD | Shared marks |
+|---|---|
+| ![Navigation HUD](images/hud.jpg) | ![Shared marks window](images/shared.png) |
+
+![Illustrated Firebase guide](images/guide.png)
 
 ## Features
 
@@ -34,8 +42,8 @@ structure, loot detection and Xaero's Minimap waypoints.
   servers and in singleplayer worlds. Any Firebase Realtime Database works (everything is encrypted with
   AES-256-GCM: the database shows no coordinates, server or seed), or your own server from `sync-server/`.
   Everything is set up with the **"Shared…"** button on the "World" tab: paste the database address, generate a
-  secret, copy the database rules, copy the address and secret for friends, reconnect, and an illustrated
-  step-by-step guide on getting a free Firebase database.
+  secret, copy the database rules, copy the address and secret for friends, reconnect, and a step-by-step
+  guide with real screenshots of the Firebase console and the mod on getting a free Firebase database.
 - 12 languages: English, Ukrainian, Russian, German, French, Spanish, Italian, Portuguese (BR), Polish, Japanese,
   Korean, Chinese.
 
@@ -59,11 +67,22 @@ upcoming queue), **World** (seed, world type, biome height, barrier, HUD positio
 
 ## Requirements
 
-Minecraft 26.1.2, Fabric Loader ≥ 0.19.3, Fabric API, Java 25. Optional: Xaero's Minimap.
+Fabric Loader, Fabric API. Optional: Xaero's Minimap.
+
+| Jar | Minecraft | Java |
+|---|---|---|
+| `mc1.21-1.21.1` | 1.21, 1.21.1 | 21 |
+| `mc1.21.4` | 1.21.4 | 21 |
+| `mc1.21.6-1.21.8` | 1.21.6, 1.21.7, 1.21.8 | 21 |
+| `mc1.21.9-1.21.10` | 1.21.9, 1.21.10 | 21 |
+| `mc1.21.11` | 1.21.11 | 21 |
+| `mc26.1-26.1.2` | 26.1, 26.1.1, 26.1.2 | 25 |
+| `mc26.2` | 26.2 | 25 |
+| `mc26.3` | 26.3 | 25 |
 
 ## Accuracy and limits
 
-- The mod runs the vanilla 26.1.2 generation code: placement, frequency, weighted selection, biome and height
+- The mod runs the vanilla generation code of the running Minecraft version: placement, frequency, weighted selection, biome and height
   checks, jigsaw start templates. Game tests compare the prediction with what the server really generated in
   chunks, for every structure set in all three dimensions and for 9000 biome samples.
 - On servers with modified generation (datapacks, Paper/Spigot with custom `structure seeds`) the map shows the
@@ -72,6 +91,13 @@ Minecraft 26.1.2, Fabric Loader ≥ 0.19.3, Fabric API, Java 25. Optional: Xaero
   elytra frame and blocks around you. A chest someone opened and closed without breaking looks untouched until you
   open it yourself.
 - On Paper/Spigot item frames are visible from about 30 blocks, so elytra are checked once you fly up to the ship.
+
+## Building
+
+One source tree for every version: `src/` with `//#if MC >= x` directives that `gradle/mod.gradle` resolves per target.
+`./gradlew :mc-26.1:build` builds one target (modules: `mc-1.21`, `mc-1.21.4`, `mc-1.21.6`, `mc-1.21.9`, `mc-1.21.11`,
+`mc-26.1`, `mc-26.2`, `mc-26.3`), `-Pmc=<version>` picks another version the module covers.
+`./gradlew :mc-<target>:runClientGameTest` runs the game test.
 
 ## Config
 

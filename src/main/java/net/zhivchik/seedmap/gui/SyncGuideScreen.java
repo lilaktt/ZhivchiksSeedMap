@@ -1,5 +1,9 @@
 package net.zhivchik.seedmap.gui;
 
+import net.zhivchik.seedmap.Mc;
+
+import net.zhivchik.seedmap.Keys;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,15 +11,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-public class SyncGuideScreen extends Screen {
+public class SyncGuideScreen extends CompatScreen {
     private static final String CONSOLE = "https://console.firebase.google.com/";
     private static final int IMG_W = 768, IMG_H = 432;
     private static final int STEPS = 8;
@@ -56,7 +58,7 @@ public class SyncGuideScreen extends Screen {
         prev = Button.builder(Component.literal(L.t("zsm.guide.prev")), b -> turn(-1)).bounds(panelX + 6, by, bw, 20).build();
         prev.active = page > 0;
         addRenderableWidget(prev);
-        addRenderableWidget(Button.builder(Component.literal("§e" + L.t("zsm.syncguidescreen.18")), ConfirmLinkScreen.confirmLink(this, CONSOLE))
+        addRenderableWidget(Button.builder(Component.literal("§e" + L.t("zsm.syncguidescreen.18")), ConfirmLinkScreen.confirmLink(this, java.net.URI.create(CONSOLE)))
                 .bounds(panelX + 10 + bw, by, bw, 20).build());
         addRenderableWidget(Button.builder(Component.literal(L.t("zsm.syncguidescreen.19")), b -> onClose())
                 .bounds(panelX + 14 + bw * 2, by, bw, 20).build());
@@ -75,11 +77,11 @@ public class SyncGuideScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_RIGHT) {
+        if (event.key() == Keys.RIGHT) {
             turn(1);
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_LEFT) {
+        if (event.key() == Keys.LEFT) {
             turn(-1);
             return true;
         }
@@ -110,7 +112,7 @@ public class SyncGuideScreen extends Screen {
         }
         Ui.panel(g, panelX, imgY - 4, panelX + panelW, this.height - 34);
         g.fill(imgX - 1, imgY - 1, imgX + imgW + 1, imgY + imgH + 1, Ui.BORDER);
-        g.blit(RenderPipelines.GUI_TEXTURED, image(page), imgX, imgY, 0f, 0f, imgW, imgH, IMG_W, IMG_H, IMG_W, IMG_H);
+        Ui.image(g, image(page), imgX, imgY, imgW, imgH, IMG_W, IMG_H);
         int x = panelX + 10;
         g.text(this.font, (page + 1) + ". " + L.t("zsm.syncguidescreen." + (page * 2 + 1)), x, textY, Ui.ACCENT, false);
         int y = textY + 13;
@@ -122,7 +124,7 @@ public class SyncGuideScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override

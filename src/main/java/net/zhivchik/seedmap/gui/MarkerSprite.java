@@ -3,8 +3,6 @@ package net.zhivchik.seedmap.gui;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 public final class MarkerSprite {
@@ -22,10 +20,10 @@ public final class MarkerSprite {
             for (int x = 0; x < SIZE; x++) {
                 double d = Math.hypot(x - c, y - c);
                 double a = Math.max(0, Math.min(1, r - d + 0.5));
-                img.setPixel(x, y, ((int) Math.round(a * 255) << 24) | 0xFFFFFF);
+                Ui.setPixel(img, x, y, ((int) Math.round(a * 255) << 24) | 0xFFFFFF);
             }
         }
-        Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(() -> "zhivchik_seedmap_marker", img));
+        Minecraft.getInstance().getTextureManager().register(ID, Ui.wrapTexture("zhivchik_seedmap_marker", img));
         registered = true;
     }
 
@@ -34,6 +32,6 @@ public final class MarkerSprite {
 
         int d = Math.max(2, Math.round(radius * 2f));
         int x = Math.round(cx - d / 2f), y = Math.round(cy - d / 2f);
-        g.blit(RenderPipelines.GUI_TEXTURED, ID, x, y, 0f, 0f, d, d, SIZE, SIZE, SIZE, SIZE, argb);
+        Ui.tinted(g, ID, x, y, d, d, SIZE, argb);
     }
 }

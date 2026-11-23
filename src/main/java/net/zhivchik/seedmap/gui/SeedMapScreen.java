@@ -1,5 +1,9 @@
 package net.zhivchik.seedmap.gui;
 
+import net.zhivchik.seedmap.Mc;
+
+import net.zhivchik.seedmap.Keys;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.Minecraft;
@@ -33,7 +37,6 @@ import net.zhivchik.seedmap.map.BiomeTiles;
 import net.zhivchik.seedmap.map.MapState;
 import net.zhivchik.seedmap.nav.HudRenderer;
 import net.zhivchik.seedmap.nav.Navigator;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,7 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class SeedMapScreen extends Screen {
+public class SeedMapScreen extends CompatScreen {
     private enum Tab { STRUCTURES, TARGET, WORLD }
 
     private static final int TOP = 24;
@@ -215,7 +218,7 @@ public class SeedMapScreen extends Screen {
         int left = sx0 + 6 + w2 + 14, right = sx1 - 18;
         g.centeredText(this.font, L.t("zsm.seedmapscreen.15", ZhivchikSeedMap.config.arrivalRadius), (left + right) / 2, arrivalRowY + 5, Ui.TEXT);
         if (mx >= left && mx < right && my >= arrivalRowY && my < arrivalRowY + 18) {
-            g.setTooltipForNextFrame(this.font, Component.literal(L.t("zsm.seedmapscreen.16")), mx, my);
+            Ui.tooltip(g, this.font, Component.literal(L.t("zsm.seedmapscreen.16")), mx, my);
         }
     }
 
@@ -280,7 +283,7 @@ public class SeedMapScreen extends Screen {
         addToggle(L.t("zsm.seedmapscreen.28"), sx0 + 4, y, w2, () -> ZhivchikSeedMap.config.showLabels, v -> ZhivchikSeedMap.config.showLabels = v);
         boolean hasServer = !ZhivchikSeedMap.config.syncUrl.isBlank();
         Button share = Button.builder(Component.literal(hasServer ? toggleText(L.t("zsm.seedmapscreen.29"), ZhivchikSeedMap.config.syncEnabled) : "§e" + L.t("zsm.seedmapscreen.30")),
-                b -> this.minecraft.setScreen(new SyncScreen(this))).bounds(sx0 + 6 + w2, y, w2, 18).build();
+                b -> Mc.setScreen(new SyncScreen(this))).bounds(sx0 + 6 + w2, y, w2, 18).build();
         share.setTooltip(Tooltip.create(Component.literal(hasServer
                 ? L.t("zsm.seedmapscreen.31")
                 : L.t("zsm.seedmapscreen.32"))));
@@ -293,11 +296,11 @@ public class SeedMapScreen extends Screen {
                 banner("§e" + L.t("zsm.seedmapscreen.35"));
                 return;
             }
-            this.minecraft.setScreen(new BarrierScreen(this, cur, MapState.viewDim));
+            Mc.setScreen(new BarrierScreen(this, cur, MapState.viewDim));
         }).bounds(sx0 + 4, y, w2, 18).build();
         barrier.setTooltip(Tooltip.create(Component.literal(L.t("zsm.seedmapscreen.36"))));
         addRenderableWidget(barrier);
-        addRenderableWidget(Button.builder(Component.literal(L.t("zsm.hudeditscreen.1")), b -> this.minecraft.setScreen(new HudEditScreen(this)))
+        addRenderableWidget(Button.builder(Component.literal(L.t("zsm.hudeditscreen.1")), b -> Mc.setScreen(new HudEditScreen(this)))
                 .bounds(sx0 + 6 + w2, y, w2, 18).build());
         y += 20;
         Button integrity = Button.builder(Component.literal(toggleText(L.t("zsm.seedmapscreen.37"), ZhivchikSeedMap.config.integrityCheck)), b -> {
@@ -539,7 +542,7 @@ public class SeedMapScreen extends Screen {
         }
         g.disableScissor();
 
-        g.nextStratum();
+        Ui.layer(g);
 
         if (ZhivchikSeedMap.config.sidebarOpen) {
             Ui.panel(g, sx0, sy0, sx1, sy1);
@@ -571,7 +574,7 @@ public class SeedMapScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, a);
 
         if (menu != null) {
-            g.nextStratum();
+            Ui.layer(g);
             drawMenu(g, mouseX, mouseY);
         } else if (hovered != null) {
             drawHoverTooltip(g, world, hovered, mouseX, mouseY);
@@ -651,13 +654,13 @@ public class SeedMapScreen extends Screen {
     }
 
     private void blitTile(GuiGraphicsExtractor g, BiomeTiles.Tile t, double sx, double sy, double size, float u0, float u1, float v0, float v1) {
-        var tex = t.texture();
-        if (tex == null) return;
-        g.pose().pushMatrix();
-        g.pose().translate((float) sx, (float) sy);
-        g.pose().scale((float) (size / 64.0));
-        g.blit(tex.getTextureView(), tex.getSampler(), 0, 0, 64, 64, u0, u1, v0, v1);
-        g.pose().popMatrix();
+        Identifier id = t.id();
+        if (id == null) return;
+        Ui.push(g);
+        Ui.translate(g, (float) sx, (float) sy);
+        Ui.scale(g, (float) (size / 64.0), (float) (size / 64.0));
+        Ui.region(g, id, 0, 0, 64, 64, u0, u1, v0, v1, 64);
+        Ui.pop(g);
     }
 
     private void drawGrid(GuiGraphicsExtractor g) {
@@ -879,7 +882,7 @@ public class SeedMapScreen extends Screen {
                 .forEach(e -> lines.add(Component.literal(L.t("zsm.cluster.row", e.getKey().name(), e.getValue())).withColor(e.getKey().color & 0xFFFFFF)));
         if (counts.size() > 6) lines.add(Component.literal("…").withColor(0x8B98A5));
         lines.add(Component.literal(L.t("zsm.cluster.hint")).withColor(0x8B98A5));
-        g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        Ui.tooltip(g, this.font, lines, mouseX, mouseY);
     }
 
     private void zoomIntoCluster(Cluster c) {
@@ -960,11 +963,11 @@ public class SeedMapScreen extends Screen {
             MarkerSprite.circle(g, sx, sy, r + 1, isTarget ? Ui.ACCENT : Ui.withAlpha(h.category.color, alpha));
             if (icons) {
                 MarkerSprite.circle(g, sx, sy, r, v.allowed() ? 0xD0101418 : 0xA0101418);
-                g.pose().pushMatrix();
-                g.pose().translate(sx - 8 * iconScale, sy - 8 * iconScale);
-                g.pose().scale(iconScale);
+                Ui.push(g);
+                Ui.translate(g, sx - 8 * iconScale, sy - 8 * iconScale);
+                Ui.scale(g, iconScale, iconScale);
                 g.item(h.category.iconStack(), 0, 0);
-                g.pose().popMatrix();
+                Ui.pop(g);
                 if (v.visited() || !v.allowed()) {
                     MarkerSprite.circle(g, sx, sy, r, 0x90101418);
                 }
@@ -994,10 +997,10 @@ public class SeedMapScreen extends Screen {
             }
             MarkerSprite.circle(g, sx, sy, r + 3, 0x50FFFFFF);
             if (!icons) {
-                g.pose().pushMatrix();
-                g.pose().translate(sx - 8, sy - 26);
+                Ui.push(g);
+                Ui.translate(g, sx - 8, sy - 26);
                 g.item(hovered.category.iconStack(), 0, 0);
-                g.pose().popMatrix();
+                Ui.pop(g);
             }
         }
 
@@ -1094,11 +1097,11 @@ public class SeedMapScreen extends Screen {
             int ex = sx0 + 6, ey = y + 4;
             g.fill(ex, ey, ex + 8, ey + 8, vis ? c.color : 0xFF2B3542);
             g.outline(ex - 1, ey - 1, 10, 10, vis ? 0xFFFFFFFF : 0xFF5A6675);
-            g.pose().pushMatrix();
-            g.pose().translate(sx0 + 19, y + 2);
-            g.pose().scale(0.75f);
+            Ui.push(g);
+            Ui.translate(g, sx0 + 19, y + 2);
+            Ui.scale(g, 0.75f, 0.75f);
             g.item(c.iconStack(), 0, 0);
-            g.pose().popMatrix();
+            Ui.pop(g);
             int count = visibleCounts.getOrDefault(c, 0);
             String cnt = count > 0 ? Integer.toString(count) : "";
             int nameW = SIDEBAR_W - 58 - this.font.width(cnt);
@@ -1106,7 +1109,7 @@ public class SeedMapScreen extends Screen {
             g.text(this.font, cnt, sx1 - 22 - this.font.width(cnt), y + 4, Ui.MUTED, false);
             boolean goHover = hover && mouseX >= sx1 - 18;
             g.text(this.font, "➜", sx1 - 14, y + 4, goHover ? Ui.ACCENT : 0xFF5A6675, false);
-            if (goHover && menu == null) g.setTooltipForNextFrame(this.font, Component.literal(L.t("zsm.seedmapscreen.67", c.name())), mouseX, mouseY);
+            if (goHover && menu == null) Ui.tooltip(g, this.font, Component.literal(L.t("zsm.seedmapscreen.67", c.name())), mouseX, mouseY);
         }
         g.disableScissor();
         if (cats.size() > visibleRows) {
@@ -1125,7 +1128,7 @@ public class SeedMapScreen extends Screen {
             if (Navigator.isSearching()) {
                 g.text(this.font, L.t("zsm.seedmapscreen.68", Navigator.searchLabel()), x, y, Ui.WARN, false);
             } else {
-                g.textWithWordWrap(this.font, Component.literal(L.t("zsm.seedmapscreen.69")), x, y, SIDEBAR_W - 16, Ui.MUTED, false);
+                Ui.wrapped(g, this.font, Component.literal(L.t("zsm.seedmapscreen.69")), x, y, SIDEBAR_W - 16, Ui.MUTED);
             }
         } else {
             int accent = t.category() != null ? t.category().color : Ui.ACCENT;
@@ -1169,11 +1172,11 @@ public class SeedMapScreen extends Screen {
             int yy = listY0 + i * ROW_H;
             boolean hover = mouseX >= sx0 && mouseX < sx1 && mouseY >= yy && mouseY < yy + ROW_H;
             if (hover) g.fill(sx0 + 2, yy, sx1 - 2, yy + ROW_H, Ui.BG_ROW_HOVER);
-            g.pose().pushMatrix();
-            g.pose().translate(sx0 + 6, yy + 2);
-            g.pose().scale(0.75f);
+            Ui.push(g);
+            Ui.translate(g, sx0 + 6, yy + 2);
+            Ui.scale(g, 0.75f, 0.75f);
             g.item(h.category.iconStack(), 0, 0);
-            g.pose().popMatrix();
+            Ui.pop(g);
             String dist = Ui.formatDistance(Math.sqrt(h.distSqr(px, pz)));
             g.text(this.font, h.x + ", " + h.z, sx0 + 22, yy + 4, Ui.TEXT, false);
             g.text(this.font, dist, sx1 - 6 - this.font.width(dist), yy + 4, Ui.MUTED, false);
@@ -1298,7 +1301,7 @@ public class SeedMapScreen extends Screen {
             }
         }
         lines.add(Component.literal(L.t("zsm.seedmapscreen.103")).withColor(0x8B98A5));
-        g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        Ui.tooltip(g, this.font, lines, mouseX, mouseY);
     }
 
     @Override
@@ -1320,7 +1323,7 @@ public class SeedMapScreen extends Screen {
         }
         if (!inMap(x, y)) return false;
         SeedWorld world = WorldManager.get();
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == Keys.MOUSE_LEFT) {
             dragging = true;
             MapState.stop();
             dragMoved = false;
@@ -1328,13 +1331,13 @@ public class SeedMapScreen extends Screen {
             return true;
         }
         if (world == null) return true;
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (event.button() == Keys.MOUSE_RIGHT) {
             if (hovered == null && hoveredCluster != null) zoomIntoCluster(hoveredCluster);
             else if (hovered != null) openStructureMenu(world, hovered, x, y);
             else openMapMenu(world, (int) Math.floor(toBlockX(x)), (int) Math.floor(toBlockZ(y)), x, y);
             return true;
         }
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+        if (event.button() == Keys.MOUSE_MIDDLE) {
             if (hovered != null) copy(hovered.x + " " + hovered.y + " " + hovered.z);
             else copy((int) Math.floor(toBlockX(x)) + " ~ " + (int) Math.floor(toBlockZ(y)));
             return true;
@@ -1456,7 +1459,7 @@ public class SeedMapScreen extends Screen {
             int i = idx + listScroll;
             if (i < 0 || i >= rowCategories.size()) return;
             StructureCategory c = rowCategories.get(i);
-            if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            if (button == Keys.MOUSE_RIGHT) {
                 soloCategory(c);
                 if (x < sx1 - 18) return;
             }
@@ -1497,7 +1500,7 @@ public class SeedMapScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (dragging && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (dragging && event.button() == Keys.MOUSE_LEFT) {
             dragging = false;
             if (!dragMoved && hovered == null && hoveredCluster != null) {
                 zoomIntoCluster(hoveredCluster);
@@ -1535,35 +1538,35 @@ public class SeedMapScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (menu != null && event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (menu != null && event.key() == Keys.ESCAPE) {
             menu = null;
             return true;
         }
         if (realmField != null && realmField.isFocused()) {
-            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+            if (event.key() == Keys.ENTER || event.key() == Keys.KP_ENTER) {
                 realmField.setFocused(false);
                 return true;
             }
             return super.keyPressed(event);
         }
         if (seedField != null && seedField.isFocused()) {
-            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+            if (event.key() == Keys.ENTER || event.key() == Keys.KP_ENTER) {
                 applySeed();
                 return true;
             }
             return super.keyPressed(event);
         }
         double pan = 60 / MapState.scale;
-        if (event.key() >= GLFW.GLFW_KEY_RIGHT && event.key() <= GLFW.GLFW_KEY_UP) MapState.stop();
+        if (event.key() >= Keys.RIGHT && event.key() <= Keys.UP) MapState.stop();
         switch (event.key()) {
-            case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomAt(1.6, mapCx(), mapCy());
-            case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomAt(1 / 1.6, mapCx(), mapCy());
-            case GLFW.GLFW_KEY_SPACE -> centerOnPlayer();
-            case GLFW.GLFW_KEY_LEFT -> MapState.centerX -= pan;
-            case GLFW.GLFW_KEY_RIGHT -> MapState.centerX += pan;
-            case GLFW.GLFW_KEY_UP -> MapState.centerZ -= pan;
-            case GLFW.GLFW_KEY_DOWN -> MapState.centerZ += pan;
-            case GLFW.GLFW_KEY_N -> Navigator.next(Minecraft.getInstance(), false);
+            case Keys.EQUAL, Keys.KP_ADD -> zoomAt(1.6, mapCx(), mapCy());
+            case Keys.MINUS, Keys.KP_SUBTRACT -> zoomAt(1 / 1.6, mapCx(), mapCy());
+            case Keys.SPACE -> centerOnPlayer();
+            case Keys.LEFT -> MapState.centerX -= pan;
+            case Keys.RIGHT -> MapState.centerX += pan;
+            case Keys.UP -> MapState.centerZ -= pan;
+            case Keys.DOWN -> MapState.centerZ += pan;
+            case Keys.N -> Navigator.next(Minecraft.getInstance(), false);
             default -> {
                 return super.keyPressed(event);
             }

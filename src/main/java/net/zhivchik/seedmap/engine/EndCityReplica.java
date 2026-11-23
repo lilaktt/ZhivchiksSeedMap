@@ -2,7 +2,6 @@ package net.zhivchik.seedmap.engine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.structures.EndCityPieces.EndCityPiece;
@@ -12,16 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class EndCityReplica {
-    private static final List<Tuple<Rotation, BlockPos>> TOWER_BRIDGES = List.of(
-            new Tuple<>(Rotation.NONE, new BlockPos(1, -1, 0)),
-            new Tuple<>(Rotation.CLOCKWISE_90, new BlockPos(6, -1, 1)),
-            new Tuple<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 5)),
-            new Tuple<>(Rotation.CLOCKWISE_180, new BlockPos(5, -1, 6)));
-    private static final List<Tuple<Rotation, BlockPos>> FAT_TOWER_BRIDGES = List.of(
-            new Tuple<>(Rotation.NONE, new BlockPos(4, -1, 0)),
-            new Tuple<>(Rotation.CLOCKWISE_90, new BlockPos(12, -1, 4)),
-            new Tuple<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 8)),
-            new Tuple<>(Rotation.CLOCKWISE_180, new BlockPos(8, -1, 12)));
+    private static final List<Pair<Rotation, BlockPos>> TOWER_BRIDGES = List.of(
+            new Pair<>(Rotation.NONE, new BlockPos(1, -1, 0)),
+            new Pair<>(Rotation.CLOCKWISE_90, new BlockPos(6, -1, 1)),
+            new Pair<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 5)),
+            new Pair<>(Rotation.CLOCKWISE_180, new BlockPos(5, -1, 6)));
+    private static final List<Pair<Rotation, BlockPos>> FAT_TOWER_BRIDGES = List.of(
+            new Pair<>(Rotation.NONE, new BlockPos(4, -1, 0)),
+            new Pair<>(Rotation.CLOCKWISE_90, new BlockPos(12, -1, 4)),
+            new Pair<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 8)),
+            new Pair<>(Rotation.CLOCKWISE_180, new BlockPos(8, -1, 12)));
 
     private enum Gen { HOUSE_TOWER, TOWER, TOWER_BRIDGE, FAT_TOWER }
 
@@ -119,7 +118,7 @@ final class EndCityReplica {
             bridgePiece = last;
         }
         if (bridgePiece != null) {
-            for (Tuple<Rotation, BlockPos> bridge : TOWER_BRIDGES) {
+            for (Pair<Rotation, BlockPos> bridge : TOWER_BRIDGES) {
                 if (!random.nextBoolean()) continue;
                 EndCityPiece start = add(pieces, piece(bridgePiece, bridge.getB(), "bridge_end", rotation.getRotated(bridge.getA()), true));
                 recursiveChildren(Gen.TOWER_BRIDGE, genDepth + 1, start, null, pieces);
@@ -169,7 +168,7 @@ final class EndCityReplica {
         last = add(pieces, piece(last, new BlockPos(0, 4, 0), "fat_tower_middle", rotation, true));
         for (int i = 0; i < 2 && random.nextInt(3) != 0; ++i) {
             last = add(pieces, piece(last, new BlockPos(0, 8, 0), "fat_tower_middle", rotation, true));
-            for (Tuple<Rotation, BlockPos> bridge : FAT_TOWER_BRIDGES) {
+            for (Pair<Rotation, BlockPos> bridge : FAT_TOWER_BRIDGES) {
                 if (!random.nextBoolean()) continue;
                 EndCityPiece start = add(pieces, piece(last, bridge.getB(), "bridge_end", rotation.getRotated(bridge.getA()), true));
                 recursiveChildren(Gen.TOWER_BRIDGE, genDepth + 1, start, null, pieces);

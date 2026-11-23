@@ -25,12 +25,15 @@ import net.zhivchik.seedmap.nav.RealmDetector;
 import net.zhivchik.seedmap.nav.SharedVisited;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
-import org.lwjgl.glfw.GLFW;
 
 public class ZhivchikSeedMap implements ClientModInitializer {
     public static SeedMapConfig config;
 
+//#if MC >= 1.21.9
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.parse("zhivchiks_seedmap:main"));
+//#else
+    public static final String CATEGORY = "key.category.zhivchiks_seedmap.main";
+//#endif
     public static KeyMapping openMapKey;
     public static KeyMapping nextTargetKey;
     public static KeyMapping toggleHudKey;
@@ -40,18 +43,18 @@ public class ZhivchikSeedMap implements ClientModInitializer {
         config = SeedMapConfig.load();
 
         openMapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.zhivchiks_seedmap.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY));
+                "key.zhivchiks_seedmap.open", Keys.KEYBOARD, Keys.M, CATEGORY));
         nextTargetKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.zhivchiks_seedmap.next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY));
+                "key.zhivchiks_seedmap.next", Keys.KEYBOARD, Keys.N, CATEGORY));
         toggleHudKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.zhivchiks_seedmap.hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+                "key.zhivchiks_seedmap.hud", Keys.KEYBOARD, Keys.UNKNOWN, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             RealmDetector.tick(client);
             WorldManager.tick(client);
             if (client.player == null || client.level == null) return;
             while (openMapKey.consumeClick()) {
-                client.setScreen(new SeedMapScreen());
+                Mc.setScreen(new SeedMapScreen());
             }
             while (nextTargetKey.consumeClick()) {
                 Navigator.next(client, false);

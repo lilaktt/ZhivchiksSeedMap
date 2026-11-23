@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.nav;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.Minecraft;
@@ -88,7 +90,7 @@ public final class RealmDetector {
                 text.append(line.getString()).append('\n');
             }
         }
-        PlayerTabOverlayAccessor tab = (PlayerTabOverlayAccessor) mc.gui.getTabList();
+        PlayerTabOverlayAccessor tab = (PlayerTabOverlayAccessor) Mc.tabList();
         if (tab.zhivchik$header() != null) text.append(tab.zhivchik$header().getString()).append('\n');
         if (tab.zhivchik$footer() != null) text.append(tab.zhivchik$footer().getString()).append('\n');
         String found = fromText(text.toString());

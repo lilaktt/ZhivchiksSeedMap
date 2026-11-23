@@ -2,6 +2,8 @@ package net.zhivchik.seedmap.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+import net.zhivchik.seedmap.gui.Ui;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import net.zhivchik.seedmap.catalog.BiomePalette;
@@ -26,11 +28,13 @@ public final class BiomeTiles implements AutoCloseable {
     private final Map<Long, Tile> tiles = new ConcurrentHashMap<>();
     private int uploadsThisFrame;
     private long frame;
+    private static long textureCounter;
 
     public static final class Tile {
         final int level, tx, tz;
         volatile int[] argb;
         DynamicTexture texture;
+        Identifier id;
         volatile boolean queued;
         volatile long lastWanted;
         long lastDrawnFrame;
@@ -41,8 +45,8 @@ public final class BiomeTiles implements AutoCloseable {
             this.tz = tz;
         }
 
-        public DynamicTexture texture() {
-            return texture;
+        public Identifier id() {
+            return texture != null ? id : null;
         }
     }
 
@@ -109,14 +113,15 @@ public final class BiomeTiles implements AutoCloseable {
 
     private void upload(Tile t) {
         int[] px = t.argb;
-        DynamicTexture tex = new DynamicTexture(() -> "zhivchik_seedmap_biomes", SIZE, SIZE, false);
+        DynamicTexture tex = Ui.newTexture("zhivchik_seedmap_biomes", SIZE, SIZE);
         NativeImage img = tex.getPixels();
         for (int z = 0; z < SIZE; z++) {
             for (int x = 0; x < SIZE; x++) {
-                img.setPixel(x, z, px[z * SIZE + x]);
+                Ui.setPixel(img, x, z, px[z * SIZE + x]);
             }
         }
         tex.upload();
+        t.id = Ui.registerTexture("biome_tile_" + (++textureCounter), tex);
         t.texture = tex;
         t.argb = null;
     }
@@ -165,7 +170,7 @@ public final class BiomeTiles implements AutoCloseable {
             for (int i = 0; i < remove && i < withTex.size(); i++) {
                 Tile t = withTex.get(i);
                 if (t.lastDrawnFrame == frame) break;
-                t.texture.close();
+                Ui.releaseTexture(t.id);
                 t.texture = null;
                 tiles.remove(key(t.level, t.tx, t.tz));
             }
@@ -180,7 +185,7 @@ public final class BiomeTiles implements AutoCloseable {
     public void close() {
         for (Tile t : tiles.values()) {
             if (t.texture != null) {
-                t.texture.close();
+                Ui.releaseTexture(t.id);
                 t.texture = null;
             }
         }

@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.gui;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,7 +17,7 @@ import net.zhivchik.seedmap.engine.SeedWorld;
 import net.zhivchik.seedmap.nav.Barriers;
 import net.zhivchik.seedmap.nav.HudRenderer;
 
-public class BarrierScreen extends Screen {
+public class BarrierScreen extends CompatScreen {
     private final Screen parent;
     private final SeedWorld world;
     private final ResourceKey<Level> dim;
@@ -132,7 +134,7 @@ public class BarrierScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override

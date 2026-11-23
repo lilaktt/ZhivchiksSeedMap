@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.nav;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.Minecraft;
@@ -190,7 +192,11 @@ public final class IntegrityChecker {
 
     private static int countElytra(Player p) {
         int n = 0;
+//#if MC >= 1.21.5
         for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
+//#else
+        for (ItemStack s : p.getInventory().items) {
+//#endif
             if (s.is(Items.ELYTRA)) n += s.getCount();
         }
         if (p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) n++;
@@ -251,7 +257,7 @@ public final class IntegrityChecker {
                     first = RESULTS.put(h, State.INTACT) != State.INTACT;
                 }
                 if (first && isTarget && !lp.elytraFrames().isEmpty()) {
-                    mc.player.sendOverlayMessage(Component.literal(L.t("zsm.integritychecker.4", h.title())));
+                    Mc.overlay(Component.literal(L.t("zsm.integritychecker.4", h.title())));
                 }
             } else {
                 onLooted(mc, w, dim, h, v.reason(), isTarget, v.state() == State.MINE);
@@ -369,7 +375,7 @@ public final class IntegrityChecker {
         SharedVisited.push(mc, w, dim, h.x, h.z, "looted:" + h.category.id);
         if (mine) {
             LootAlerts.announceMine(w, dim, h, reason);
-            mc.player.sendSystemMessage(Component.literal(L.t("zsm.integritychecker.12", h.title(), h.x, h.z, reason)));
+            Mc.chat(Component.literal(L.t("zsm.integritychecker.12", h.title(), h.x, h.z, reason)));
             if (isTarget && ZhivchikSeedMap.config.autoNext) Navigator.next(mc, true);
             return;
         }
@@ -380,7 +386,7 @@ public final class IntegrityChecker {
             return;
         }
         LootAlerts.announce(w, dim, h, null, reason);
-        mc.player.sendSystemMessage(Component.literal(L.t("zsm.integritychecker.13", h.title(), h.x, h.z, reason)));
+        Mc.chat(Component.literal(L.t("zsm.integritychecker.13", h.title(), h.x, h.z, reason)));
         if (ZhivchikSeedMap.config.autoNext) Navigator.next(mc, true);
     }
 

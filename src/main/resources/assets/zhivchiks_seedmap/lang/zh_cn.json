@@ -210,7 +210,7 @@
   "zsm.syncguidescreen.3": "创建项目",
   "zsm.syncguidescreen.4": "「创建项目」(Create a project) → 任意名称，例如 seedmap → 可关闭 Google Analytics → 「创建」。",
   "zsm.syncguidescreen.5": "创建 Realtime Database",
-  "zsm.syncguidescreen.6": "左侧：构建 (Build) → Realtime Database → Create Database。区域任选（最近的）。模式 — 「锁定模式」(locked mode) → Enable。",
+  "zsm.syncguidescreen.6": "左侧：数据库和存储 (Databases & Storage) → Realtime Database → Create Database。区域任选（最近的）。模式 — 「锁定模式」(locked mode) → Enable。",
   "zsm.syncguidescreen.7": "复制数据库地址",
   "zsm.syncguidescreen.8": "Data 标签顶部有类似 https://名称-default-rtdb.europe-west1.firebasedatabase.app 的地址 — 复制后在「共享」窗口点击「粘贴」。",
   "zsm.syncguidescreen.9": "设置密钥",

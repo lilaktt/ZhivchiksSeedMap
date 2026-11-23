@@ -210,7 +210,7 @@
   "zsm.syncguidescreen.3": "Crea un progetto",
   "zsm.syncguidescreen.4": "«Crea un progetto» (Create a project) → un nome qualsiasi, es. seedmap → Google Analytics si può disattivare → «Crea».",
   "zsm.syncguidescreen.5": "Crea un Realtime Database",
-  "zsm.syncguidescreen.6": "A sinistra: Build → Realtime Database → Create Database. Regione qualsiasi (la più vicina). Modalità — «bloccata» (locked mode) → Enable.",
+  "zsm.syncguidescreen.6": "A sinistra: Databases & Storage → Realtime Database → Create Database. Regione qualsiasi (la più vicina). Modalità — «bloccata» (locked mode) → Enable.",
   "zsm.syncguidescreen.7": "Copia l'indirizzo del database",
   "zsm.syncguidescreen.8": "In cima alla scheda Data c'è un indirizzo come https://nome-default-rtdb.europe-west1.firebasedatabase.app — copialo e premi «Incolla» nella finestra «Condivisi».",
   "zsm.syncguidescreen.9": "Imposta un segreto",

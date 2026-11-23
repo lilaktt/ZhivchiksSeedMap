@@ -210,7 +210,7 @@
   "zsm.syncguidescreen.3": "Створіть проєкт",
   "zsm.syncguidescreen.4": "«Створити проєкт» (Create a project) → будь-яка назва, напр. seedmap → Google Analytics можна вимкнути → «Створити».",
   "zsm.syncguidescreen.5": "Створіть Realtime Database",
-  "zsm.syncguidescreen.6": "Ліворуч: «Створення» (Build) → Realtime Database → Create Database. Регіон — будь-який (europe-west1 ближче). Режим — «заблокований» (locked mode) → Enable.",
+  "zsm.syncguidescreen.6": "Ліворуч: «Бази даних і сховище» (Databases & Storage) → Realtime Database → Create Database. Регіон — будь-який (europe-west1 ближче). Режим — «заблокований» (locked mode) → Enable.",
   "zsm.syncguidescreen.7": "Скопіюйте адресу бази",
   "zsm.syncguidescreen.8": "Угорі вкладки Data є адреса виду https://назва-default-rtdb.europe-west1.firebasedatabase.app — скопіюйте її й натисніть «Вставити» у вікні «Спільні».",
   "zsm.syncguidescreen.9": "Задайте секрет",

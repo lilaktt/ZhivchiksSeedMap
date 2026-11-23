@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.gui;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -19,7 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 
-public class SyncScreen extends Screen {
+public class SyncScreen extends CompatScreen {
     private static final int W = 300;
     private static final String ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -88,7 +90,7 @@ public class SyncScreen extends Screen {
         y += 24;
         addRenderableWidget(Button.builder(Component.literal("§e" + L.t("zsm.sync.guide")), b -> {
             commit();
-            this.minecraft.setScreen(new SyncGuideScreen(this));
+            Mc.setScreen(new SyncGuideScreen(this));
         }).bounds(x0, y, hw, 20).build());
         Button share = Button.builder(Component.literal(L.t("zsm.syncscreen.12")), b -> copyForFriends()).bounds(x0 + hw + 4, y, hw, 20).build();
         share.setTooltip(Tooltip.create(Component.literal(L.t("zsm.syncscreen.13"))));
@@ -241,7 +243,7 @@ public class SyncScreen extends Screen {
     @Override
     public void onClose() {
         commit();
-        this.minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override

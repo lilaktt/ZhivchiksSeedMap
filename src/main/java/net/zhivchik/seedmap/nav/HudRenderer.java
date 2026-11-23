@@ -1,5 +1,7 @@
 package net.zhivchik.seedmap.nav;
 
+import net.zhivchik.seedmap.Mc;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.Minecraft;
@@ -30,7 +32,7 @@ public final class HudRenderer {
     public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (ZhivchikSeedMap.config == null || !ZhivchikSeedMap.config.hudEnabled) return;
-        if (mc.options.hideGui || mc.player == null || mc.level == null || mc.screen != null && !(mc.screen instanceof ChatScreen)) return;
+        if (Mc.hudHidden() || mc.player == null || mc.level == null || Mc.screen() != null && !(Mc.screen() instanceof ChatScreen)) return;
         Navigator.Target t = Navigator.target();
         boolean searching = Navigator.isSearching();
         int w = t == null && !searching ? 150 : width(mc.font, t, searching);

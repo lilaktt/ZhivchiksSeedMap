@@ -33,6 +33,14 @@ public record LootProfile(List<BlockPos> containers, List<BlockPos> markerChests
         return containers.isEmpty() && markerChests.isEmpty() && elytraFrames.isEmpty();
     }
 
+    private static boolean solid(BlockState state) {
+//#if MC >= 26.3
+        return !state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+//#else
+        return state.blocksMotion();
+//#endif
+    }
+
     public static boolean isContainer(BlockState state) {
         Block b = state.getBlock();
         return b instanceof ChestBlock || b instanceof BarrelBlock;
@@ -94,11 +102,15 @@ public record LootProfile(List<BlockPos> containers, List<BlockPos> markerChests
             if (isContainer(state)) {
                 containers.add(pos);
             } else if (block == Blocks.STRUCTURE_BLOCK) {
+//#if MC >= 1.21.5
                 String meta = info.nbt() == null ? "" : info.nbt().getStringOr("metadata", "");
+//#else
+                String meta = info.nbt() == null ? "" : info.nbt().getString("metadata");
+//#endif
                 if (meta.startsWith("Elytra")) elytra.add(pos);
                 else if (meta.toLowerCase().contains("chest")) markers.add(pos);
             } else if (!state.isAir() && block != Blocks.STRUCTURE_VOID && block != Blocks.JIGSAW
-                    && state.blocksMotion() && state.getFluidState().isEmpty()) {
+                    && solid(state) && state.getFluidState().isEmpty()) {
                 solids.add(pos);
                 blocks.add(block);
             }

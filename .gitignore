@@ -8,3 +8,7 @@ bin/
 *.iml
 *.log
 *.zip
+versions/*/build/
+versions/*/run/
+versions/*/.gradle/
+dist/

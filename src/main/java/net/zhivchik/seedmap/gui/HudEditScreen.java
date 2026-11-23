@@ -1,5 +1,9 @@
 package net.zhivchik.seedmap.gui;
 
+import net.zhivchik.seedmap.Mc;
+
+import net.zhivchik.seedmap.Keys;
+
 import net.zhivchik.seedmap.L;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -9,9 +13,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.zhivchik.seedmap.ZhivchikSeedMap;
 import net.zhivchik.seedmap.nav.HudRenderer;
-import org.lwjgl.glfw.GLFW;
 
-public class HudEditScreen extends Screen {
+public class HudEditScreen extends CompatScreen {
     private final Screen parent;
     private boolean dragging;
     private double grabDx, grabDy;
@@ -53,7 +56,7 @@ public class HudEditScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+        if (event.button() != Keys.MOUSE_LEFT) return false;
         int w = HudRenderer.previewWidth();
         int[] p = HudRenderer.clampedPos(this.minecraft, w);
         if (event.x() >= p[0] && event.x() < p[0] + w && event.y() >= p[1] && event.y() < p[1] + HudRenderer.HEIGHT) {
@@ -95,7 +98,7 @@ public class HudEditScreen extends Screen {
     @Override
     public void onClose() {
         ZhivchikSeedMap.config.save();
-        this.minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override

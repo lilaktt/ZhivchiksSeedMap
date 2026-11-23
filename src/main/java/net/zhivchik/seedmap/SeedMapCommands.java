@@ -151,9 +151,9 @@ public final class SeedMapCommands {
     }
 
     static void tick(Minecraft mc) {
-        if (openMapNextTick && mc.screen == null) {
+        if (openMapNextTick && Mc.screen() == null) {
             openMapNextTick = false;
-            mc.setScreen(new SeedMapScreen());
+            Mc.setScreen(new SeedMapScreen());
         }
     }
 }

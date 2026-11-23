@@ -1,8 +1,15 @@
 # Changelog
 
-## 1.0.0+26.1.2 — first public release
+## 1.0.1
 
-- Exact biome and structure map from the seed (vanilla 26.1.2 generator), three dimensions.
+- The shared marks guide now uses real screenshots of the Firebase console and the mod (English) instead of drawings.
+- Guide step 3 follows the current Firebase console menu: Databases & Storage → Realtime Database.
+- Real screenshots in the README.
+
+## 1.0.0 — first public release
+
+- Minecraft 1.21–1.21.1, 1.21.4, 1.21.6–1.21.8, 1.21.9–1.21.10, 1.21.11, 26.1–26.1.2, 26.2 and 26.3 (Fabric).
+- Exact biome and structure map from the seed (vanilla generator of the running version), three dimensions.
 - Smooth map: smooth zoom (wheel, buttons, keys) and a smooth flight to the player with the "find me" button.
 - Marker clusters when zoomed far out (can be turned off with "Group markers" on the "World" tab); hover for a
   breakdown by type, click to zoom in.

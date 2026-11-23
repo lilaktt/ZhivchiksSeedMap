@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
@@ -105,32 +106,79 @@ public final class SeedWorld implements AutoCloseable {
     public static SeedWorld fromServer(String key, MinecraftServer server) {
         ServerLevel overworld = server.overworld();
         long seed = overworld.getSeed();
+//#if MC >= 26.3
+        SeedWorld w = new SeedWorld(key, seed, true, "server", server.registryAccess(), server.getStructureTemplateManager(), List.of());
+//#else
         SeedWorld w = new SeedWorld(key, seed, true, "server", server.registryAccess(), server.getStructureManager(), List.of());
+//#endif
         for (ResourceKey<Level> k : DIMENSIONS) {
             ServerLevel lvl = server.getLevel(k);
             if (lvl == null) continue;
             ServerChunkCache cs = lvl.getChunkSource();
             ChunkGeneratorStructureState st = cs.getGeneratorState();
             w.dims.put(k, new DimensionGen(w, k, cs.getGenerator(), cs.randomState(), st,
+//#if MC >= 1.21.2
                     LevelHeightAccessor.create(lvl.getMinY(), lvl.getHeight())));
+//#else
+                    LevelHeightAccessor.create(lvl.getMinBuildHeight(), lvl.getHeight())));
+//#endif
         }
         return w;
     }
 
+//#if MC < 1.21.2
+    private static void bindTags(net.minecraft.server.packs.resources.ResourceManager resources, RegistryAccess access) {
+        access.registries().forEach(entry -> bindTags(resources, entry.value()));
+    }
+
+    private static <T> void bindTags(net.minecraft.server.packs.resources.ResourceManager resources, Registry<T> registry) {
+        TagLoader<net.minecraft.core.Holder<T>> loader = new TagLoader<>(
+                id -> registry.getHolder(ResourceKey.create(registry.key(), id)), Registries.tagsDirPath(registry.key()));
+        Map<net.minecraft.tags.TagKey<T>, List<net.minecraft.core.Holder<T>>> tags = new java.util.HashMap<>();
+        loader.loadAndBuild(resources).forEach((id, holders) -> tags.put(net.minecraft.tags.TagKey.create(registry.key(), id), List.copyOf(holders)));
+        registry.bindTags(tags);
+    }
+
+//#endif
     public static SeedWorld vanilla(String key, long seed, String presetId) throws Exception {
         long t0 = System.currentTimeMillis();
         List<AutoCloseable> closeables = new ArrayList<>();
         MultiPackResourceManager resources = new MultiPackResourceManager(PackType.SERVER_DATA,
-                List.of(ServerPacksSource.createVanillaPackSource()));
+//#if MC >= 26.3
+                List.<PackResources>of(ServerPacksSource.createVanillaPackSource().fullResources()));
+//#else
+                List.<PackResources>of(ServerPacksSource.createVanillaPackSource()));
+//#endif
         closeables.add(resources);
         try {
             LayeredRegistryAccess<RegistryLayer> layers = RegistryLayer.createRegistryAccess();
+//#if MC >= 1.21.2
             List<Registry.PendingTags<?>> staticTags = TagLoader.loadTagsForExistingRegistries(resources, layers.getLayer(RegistryLayer.STATIC));
+//#if MC >= 26.3
+            RegistryAccess.Frozen loadContext = layers.getAccessForLoading(RegistryLayer.WORLD);
+//#else
             RegistryAccess.Frozen loadContext = layers.getAccessForLoading(RegistryLayer.WORLDGEN);
+//#endif
             List<HolderLookup.RegistryLookup<?>> contextLookups = TagLoader.buildUpdatedLookups(loadContext, staticTags);
+//#if MC >= 26.3
+            RegistryAccess.Frozen worldgen = RegistryDataLoader.load(resources, contextLookups,
+                    RegistryDataLoader.WORLD_REGISTRIES, Util.backgroundExecutor()).join();
+            RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLD, worldgen).compositeAccess();
+//#elseif MC >= 26.1
             RegistryAccess.Frozen worldgen = RegistryDataLoader.load(resources, contextLookups,
                     RegistryDataLoader.WORLDGEN_REGISTRIES, Util.backgroundExecutor()).join();
             RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLDGEN, worldgen).compositeAccess();
+//#else
+            RegistryAccess.Frozen worldgen = RegistryDataLoader.load(resources, contextLookups,
+                    RegistryDataLoader.WORLDGEN_REGISTRIES);
+            RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLDGEN, worldgen).compositeAccess();
+//#endif
+//#else
+            RegistryAccess.Frozen worldgen = RegistryDataLoader.load(resources, layers.getAccessForLoading(RegistryLayer.WORLDGEN),
+                    RegistryDataLoader.WORLDGEN_REGISTRIES);
+            bindTags(resources, worldgen);
+            RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLDGEN, worldgen).compositeAccess();
+//#endif
 
             ResourceKey<WorldPreset> presetKey = ResourceKey.create(Registries.WORLD_PRESET, Identifier.withDefaultNamespace(presetId));
             WorldPreset preset = access.lookupOrThrow(Registries.WORLD_PRESET).get(presetKey)
@@ -159,9 +207,14 @@ public final class SeedWorld implements AutoCloseable {
                 ChunkGenerator generator = stem.generator();
                 DimensionType type = stem.type().value();
 
-                RandomState randomState = generator instanceof NoiseBasedChunkGenerator noise
-                        ? RandomState.create(noise.generatorSettings().value(), access.lookupOrThrow(Registries.NOISE), seed)
-                        : RandomState.create(NoiseGeneratorSettings.dummy(), access.lookupOrThrow(Registries.NOISE), seed);
+                NoiseGeneratorSettings settings = generator instanceof NoiseBasedChunkGenerator noise
+                        ? noise.generatorSettings().value()
+                        : access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+//#if MC >= 26.3
+                RandomState randomState = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, settings);
+//#else
+                RandomState randomState = RandomState.create(settings, access.lookupOrThrow(Registries.NOISE), seed);
+//#endif
                 ChunkGeneratorStructureState st = generator.createState(access.lookupOrThrow(Registries.STRUCTURE_SET), randomState, seed);
                 st.ensureStructuresGenerated();
                 w.dims.put(k, new DimensionGen(w, k, generator, randomState, st,
