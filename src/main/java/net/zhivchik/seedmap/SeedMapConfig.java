@@ -2,7 +2,6 @@ package net.zhivchik.seedmap;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
 import net.zhivchik.seedmap.catalog.StructureCategory;
 import net.zhivchik.seedmap.engine.SeedMapLog;
 
@@ -110,7 +109,7 @@ public class SeedMapConfig {
     }
 
     public static SeedMapConfig load() {
-        file = FabricLoader.getInstance().getConfigDir().resolve("zhivchiks_seedmap.json");
+        file = net.zhivchik.seedmap.Platform.configDir().resolve("zhivchiks_seedmap.json");
         if (Files.exists(file)) {
             try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 SeedMapConfig c = GSON.fromJson(r, SeedMapConfig.class);

@@ -1,6 +1,5 @@
 package net.zhivchik.seedmap.engine;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
@@ -187,7 +186,7 @@ public final class SeedWorld implements AutoCloseable {
                     .value();
             WorldDimensions dimensions = preset.createWorldDimensions();
 
-            Path cacheDir = FabricLoader.getInstance().getGameDir().resolve(".zhivchik_seedmap");
+            Path cacheDir = net.zhivchik.seedmap.Platform.gameDir().resolve(".zhivchik_seedmap");
             LevelStorageSource storage = LevelStorageSource.createDefault(cacheDir);
             LevelStorageSource.LevelStorageAccess storageAccess;
             try {

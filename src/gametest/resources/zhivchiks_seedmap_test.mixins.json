@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.zhivchik.seedmap.test.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+//#if NEOFORGE
+    "BlockKeyboardMixin",
+    "BlockMouseMixin"
+//#endif
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

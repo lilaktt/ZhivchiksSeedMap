@@ -1,4 +1,4 @@
-//#if MC >= 1.21.4
+//#if FABRIC && MC >= 1.21.4
 package net.zhivchik.seedmap.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;

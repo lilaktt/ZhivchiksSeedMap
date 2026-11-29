@@ -1,6 +1,7 @@
 pluginManagement {
     repositories {
         maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.neoforged.net/releases" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -11,4 +12,9 @@ rootProject.name = "zhivchiks-seedmap"
 ["1.21", "1.21.4", "1.21.6", "1.21.9", "1.21.11", "26.1", "26.2", "26.3"].each { target ->
     include "mc-$target"
     project(":mc-$target").projectDir = file("versions/$target")
+}
+
+["1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3"].each { target ->
+    include "neo-$target"
+    project(":neo-$target").projectDir = file("versions/neoforge-$target")
 }

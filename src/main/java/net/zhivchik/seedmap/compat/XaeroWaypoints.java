@@ -1,6 +1,5 @@
 package net.zhivchik.seedmap.compat;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.zhivchik.seedmap.ZhivchikSeedMap;
 import net.zhivchik.seedmap.engine.SeedMapLog;
@@ -32,8 +31,7 @@ public final class XaeroWaypoints {
 
     public static boolean available() {
         if (present == null) {
-            FabricLoader l = FabricLoader.getInstance();
-            present = l.isModLoaded("xaerominimap") || l.isModLoaded("xaerobetterpvp");
+            present = net.zhivchik.seedmap.Platform.isModLoaded("xaerominimap") || net.zhivchik.seedmap.Platform.isModLoaded("xaerobetterpvp");
         }
         return present && !broken;
     }

@@ -4,7 +4,6 @@ import net.zhivchik.seedmap.Mc;
 
 import net.zhivchik.seedmap.L;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -167,7 +166,7 @@ public class SyncScreen extends CompatScreen {
         String rules = FirebaseSync.rulesJson(SeedMapConfig.FIREBASE_OPEN_NODES);
         this.minecraft.keyboardHandler.setClipboard(rules);
         try {
-            Path file = FabricLoader.getInstance().getConfigDir().resolve("zhivchiks_seedmap_firebase_rules.json");
+            Path file = net.zhivchik.seedmap.Platform.configDir().resolve("zhivchiks_seedmap_firebase_rules.json");
             Files.writeString(file, rules);
         } catch (Exception ignored) {
         }

@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="zhivchiks_seedmap_test"
+version="1.0.0"
+displayName="Zhivchik's SeedMap tests"
+displayTest="IGNORE_ALL_VERSION"
+
+[[mixins]]
+config="zhivchiks_seedmap_test.mixins.json"
+
+[[dependencies.zhivchiks_seedmap_test]]
+modId="zhivchiks_seedmap"
+type="required"
+versionRange="*"
+ordering="AFTER"
+side="CLIENT"

@@ -1,6 +1,6 @@
 # Zhivchik's SeedMap
 
-An exact seed map for Minecraft **1.21–1.21.11 and 26.1–26.3** (Fabric, client-side only). Biomes and structures are computed by
+An exact seed map for Minecraft **1.21–1.21.11 and 26.1–26.3** (Fabric and NeoForge, client-side only). Biomes and structures are computed by
 **Minecraft's own world generator**, so they match the game one to one. Navigation HUD, automatic advance to the next
 structure, loot detection and Xaero's Minimap waypoints.
 
@@ -67,7 +67,9 @@ upcoming queue), **World** (seed, world type, biome height, barrier, HUD positio
 
 ## Requirements
 
-Fabric Loader, Fabric API. Optional: Xaero's Minimap.
+Client-side only, nothing is needed on the server. Optional: Xaero's Minimap.
+
+**Fabric** (Fabric Loader + Fabric API):
 
 | Jar | Minecraft | Java |
 |---|---|---|
@@ -79,6 +81,19 @@ Fabric Loader, Fabric API. Optional: Xaero's Minimap.
 | `mc26.1-26.1.2` | 26.1, 26.1.1, 26.1.2 | 25 |
 | `mc26.2` | 26.2 | 25 |
 | `mc26.3` | 26.3 | 25 |
+
+**NeoForge**:
+
+| Jar | Minecraft | NeoForge | Java |
+|---|---|---|---|
+| `neoforge-1.21.1` | 1.21.1 | 21.1 | 21 |
+| `neoforge-1.21.4` | 1.21.4 | 21.4 | 21 |
+| `neoforge-1.21.8` | 1.21.8 | 21.8 | 21 |
+| `neoforge-1.21.10` | 1.21.10 | 21.10 | 21 |
+| `neoforge-1.21.11` | 1.21.11 | 21.11 | 21 |
+| `neoforge-26.1.2` | 26.1.2 | 26.1.2 | 25 |
+| `neoforge-26.2` | 26.2 | 26.2 | 25 |
+| `neoforge-26.3` | 26.3 | 26.3 | 25 |
 
 ## Accuracy and limits
 
@@ -94,10 +109,13 @@ Fabric Loader, Fabric API. Optional: Xaero's Minimap.
 
 ## Building
 
-One source tree for every version: `src/` with `//#if MC >= x` directives that `gradle/mod.gradle` resolves per target.
-`./gradlew :mc-26.1:build` builds one target (modules: `mc-1.21`, `mc-1.21.4`, `mc-1.21.6`, `mc-1.21.9`, `mc-1.21.11`,
-`mc-26.1`, `mc-26.2`, `mc-26.3`), `-Pmc=<version>` picks another version the module covers.
-`./gradlew :mc-<target>:runClientGameTest` runs the game test.
+One source tree for every version and both loaders: `src/` with `//#if MC >= x` and `//#if FABRIC` / `//#if NEOFORGE`
+directives that `gradle/mod.gradle` resolves per target.
+`./gradlew :mc-26.1:build` builds one Fabric target (modules: `mc-1.21`, `mc-1.21.4`, `mc-1.21.6`, `mc-1.21.9`,
+`mc-1.21.11`, `mc-26.1`, `mc-26.2`, `mc-26.3`), `-Pmc=<version>` picks another version the module covers.
+`./gradlew :neo-26.1.2:build` builds one NeoForge target (modules: `neo-1.21.1`, `neo-1.21.4`, `neo-1.21.8`,
+`neo-1.21.10`, `neo-1.21.11`, `neo-26.1.2`, `neo-26.2`, `neo-26.3`).
+`./gradlew :mc-<target>:runClientGameTest` / `:neo-<target>:runClientGameTest` runs the game test.
 
 ## Config
 

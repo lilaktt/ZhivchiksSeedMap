@@ -13,7 +13,7 @@ public final class Keys {
     public static final int KP_ADD = InputConstants.KEY_ADD;
     public static final int MINUS = InputConstants.KEY_MINUS;
 //#if MC >= 26.3
-    public static final int KP_SUBTRACT = -1000;
+    public static final int KP_SUBTRACT = 86;
 //#else
     public static final int KP_SUBTRACT = 333;
 //#endif
@@ -24,7 +24,7 @@ public final class Keys {
     public static final int DOWN = InputConstants.KEY_DOWN;
     public static final int N = InputConstants.KEY_N;
     public static final int M = InputConstants.KEY_M;
-    public static final int UNKNOWN = -1;
+    public static final int UNKNOWN = InputConstants.UNKNOWN.getValue();
 //#if MC >= 26.3
     public static final InputConstants.Type KEYBOARD = InputConstants.Type.KEYBOARD;
 //#else

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- NeoForge support: Minecraft 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 and 26.3, same features as on
+  Fabric (map, navigation HUD, loot detection, shared marks, `/seedmap` commands, Xaero's Minimap waypoints).
+- Fixed a crash on Minecraft 26.3 when entering a world (the unbound "Toggle HUD" key used an invalid key code).
+- The numpad minus key zooms the map out on 26.3 again.
+
 ## 1.0.1
 
 - The shared marks guide now uses real screenshots of the Firebase console and the mod (English) instead of drawings.
