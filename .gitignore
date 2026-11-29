@@ -12,3 +12,4 @@ versions/*/build/
 versions/*/run/
 versions/*/.gradle/
 dist/
+tools/
